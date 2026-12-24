@@ -1,13 +1,37 @@
 {
   "name": "profrank-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server + Chrome extension + Claude skill: RateMyProfessors rankings for every college on Earth, PittRank weighted scoring. Zero dependencies.",
   "type": "module",
-  "bin": { "profrank-mcp": "bin/profrank-mcp.js" },
-  "files": ["bin", "src", "README.md", "LICENSE"],
-  "scripts": { "test": "node --test test/*.test.js" },
-  "engines": { "node": ">=18" },
+  "bin": {
+    "profrank-mcp": "bin/profrank-mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "license": "MIT",
-  "keywords": ["mcp", "mcp-server", "claude", "ratemyprofessors", "professor", "college", "rankings", "pittrank"],
-  "repository": { "type": "git", "url": "https://github.com/hunnerchristian4-rgb/profrank" }
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "claude",
+    "ratemyprofessors",
+    "professor",
+    "college",
+    "rankings",
+    "pittrank"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hunnerchristian4-rgb/profrank"
+  },
+  "mcpName": "io.github.hunnerchristian4-rgb/profrank-mcp"
 }
