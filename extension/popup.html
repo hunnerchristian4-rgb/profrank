@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ProfRank</title>
+    <style>
+      body { font: 14px/1.45 system-ui, sans-serif; width: 280px; margin: 0; padding: 14px; color: #111827; }
+      h1 { font-size: 16px; margin: 0 0 2px; }
+      p { margin: 0 0 12px; color: #4b5563; font-size: 12.5px; }
+      label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 12.5px; }
+      input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      button { margin-top: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; cursor: pointer; }
+      button:hover { background: #f3f4f6; }
+      #status { margin-top: 10px; font-size: 12.5px; color: #4b5563; min-height: 1.2em; }
+      footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 11.5px; color: #6b7280; }
+    </style>
+  </head>
+  <body>
+    <h1>ProfRank</h1>
+    <p>Rate My Professors scores next to instructor names on catalog pages.</p>
+
+    <div class="row">
+      <label for="enabled" style="margin:0">Show badges</label>
+      <input type="checkbox" id="enabled" checked />
+    </div>
+
+    <label for="school">Your school (helps disambiguate names)</label>
+    <input type="text" id="school" placeholder="e.g. University of Pittsburgh" />
+
+    <label for="schoolId">RMP school ID (optional, advanced)</label>
+    <input type="text" id="schoolId" placeholder="e.g. U2Nob29sLTEyNTU=" />
+
+    <button id="clearCache" type="button">Clear cached scores</button>
+    <div id="status" role="status"></div>
+
+    <footer>
+      Scores come from Rate My Professors and reflect student-submitted
+      ratings, not official evaluations. One lookup per instructor you
+      view; results are cached locally for 7 days.
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

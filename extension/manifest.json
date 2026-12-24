@@ -1,0 +1,31 @@
+{
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ProfRank"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "content.js"
+      ],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "description": "Shows Rate My Professors scores next to instructor names on course catalog pages. One lookup per instructor you actually view \u2014 no bulk scraping.",
+  "host_permissions": [
+    "https://www.ratemyprofessors.com/*"
+  ],
+  "manifest_version": 3,
+  "name": "ProfRank",
+  "permissions": [
+    "storage"
+  ],
+  "version": "0.1.0"
+}

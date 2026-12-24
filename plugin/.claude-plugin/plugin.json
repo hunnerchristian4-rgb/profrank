@@ -1,0 +1,16 @@
+{
+  "author": {
+    "name": "ProfRank contributors"
+  },
+  "description": "ProfRank: look up and compare professors by Rate My Professors rating, difficulty, and would-take-again percentage while planning classes. Registers the profrank MCP server and the profrank skill.",
+  "keywords": [
+    "professors",
+    "rate-my-professors",
+    "course-planning",
+    "college",
+    "mcp"
+  ],
+  "license": "MIT",
+  "name": "profrank",
+  "version": "0.1.0"
+}

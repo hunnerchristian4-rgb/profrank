@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "profrank": {
+      "args": [
+        "-y",
+        "profrank-mcp"
+      ],
+      "command": "npx",
+      "env": {}
+    }
+  }
+}
