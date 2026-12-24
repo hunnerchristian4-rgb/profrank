@@ -1,5 +1,12 @@
 # ProfRank 🎓
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25614973.svg)](https://doi.org/10.5281/zenodo.25614973)
+[![GHCR](https://img.shields.io/badge/GHCR-profrank--mcp-blue?logo=github)](https://github.com/hunnerchristian4-rgb/profrank/pkgs/container/profrank-mcp)
+[![Docker](https://img.shields.io/badge/Docker-ghcr.io%2Fhunnerchristian4--rgb%2Fprofrank--mcp-2496ED?logo=docker&logoColor=white)](https://github.com/hunnerchristian4-rgb/profrank/pkgs/container/profrank-mcp)
+[![AlternativeTo](https://img.shields.io/badge/AlternativeTo-profrank--mcp-lightgrey)](https://alternativeto.net/software/profrank-mcp/)
+[![GitHub stars](https://img.shields.io/github/stars/hunnerchristian4-rgb/profrank?style=social)](https://github.com/hunnerchristian4-rgb/profrank/stargazers)
+
 **RateMyProfessors rankings for every college on Earth — inside Claude, in your browser, everywhere.**
 
 PittRank ranked one school. ProfRank is the same weighted scoring for **any school, any professor, any course** — as an MCP server, a Chrome extension, a Claude skill, and a plugin. Zero dependencies. MIT.
@@ -61,6 +68,20 @@ RateMyProfessors has **no official public API**. This uses the same public Graph
 - **Attribution**: all data © RateMyProfessors and its users. Not affiliated with or endorsed by RateMyProfessors.
 - **ToS**: check RateMyProfessors' Terms before commercial use. Personal research tool.
 - Rankings are student opinion with shrinkage applied — not teaching-quality proof. Always read the actual reviews.
+
+## Docker & listings
+
+Run the published container image (stdio MCP server) from GitHub Container Registry:
+
+```sh
+docker pull ghcr.io/hunnerchristian4-rgb/profrank-mcp:latest
+docker run --rm -i ghcr.io/hunnerchristian4-rgb/profrank-mcp:latest
+```
+
+- **GHCR / Docker:** <https://github.com/hunnerchristian4-rgb/profrank/pkgs/container/profrank-mcp>
+- **Docker Hub:** `hunnerchristian4rgb/profrank-mcp` will auto-create on first Docker Hub push (GHCR above is the published image today)
+- **AlternativeTo:** <https://alternativeto.net/software/profrank-mcp/> (submitted, pending review)
+- **Cite / archive:** DOI [10.5281/zenodo.25614973](https://doi.org/10.5281/zenodo.25614973) (concept DOI [10.5281/zenodo.25614972](https://doi.org/10.5281/zenodo.25614972))
 
 ## Develop
 
