@@ -60,6 +60,33 @@ test("rank_professors sorts by weighted, filters minRatings + course", async () 
   assert.deepEqual(course.ranked.map((p) => p.name), ["Vet Pro"]);
 });
 
+test("rank_professors paginates past the first 100 (cursor)", async () => {
+  _clearCache();
+  // 2,500 professors over 3 pages at PAGE_SIZE=1000; the best Chemistry
+  // professor sits on page 3, invisible to the old one-page version.
+  const all = Array.from({ length: 2500 }, (_, i) =>
+    teacher(`Prof${i}`, "X", 3.0, 10, 1000 + i, i === 2499 ? "Chemistry" : "History"));
+  all[2499] = teacher("Deep", "Page", 4.9, 500, 9999, "Chemistry");
+  const fetchImpl = mockFetch([
+    ["teachers(query", (v) => {
+      const start = v.after ? Number(Buffer.from(v.after, "base64").toString().split(":")[1]) + 1 : 0;
+      const slice = all.slice(start, start + v.n);
+      const end = start + slice.length - 1;
+      return { newSearch: { teachers: {
+        resultCount: all.length,
+        pageInfo: { hasNextPage: end < all.length - 1, endCursor: Buffer.from(`arrayconnection:${end}`).toString("base64") },
+        edges: slice.map((e, i) => ({ cursor: Buffer.from(`arrayconnection:${start + i}`).toString("base64"), ...e })),
+      } } };
+    }],
+  ]);
+  const r = await rankProfessors({ schoolLegacyId: 1247, department: "Chemistry" }, { fetchImpl });
+  assert.equal(r.pool.totalProfessors, 2500);
+  assert.equal(r.pool.fetched, 2500);
+  assert.equal(r.pool.pages, 3);
+  assert.equal(r.pool.complete, true);
+  assert.deepEqual(r.ranked.map((p) => p.name), ["Deep Page"]);
+});
+
 test("MCP tools/list + call roundtrip", async () => {
   const list = await handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" });
   assert.deepEqual(list.result.tools.map((t) => t.name), TOOL_NAMES);

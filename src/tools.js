@@ -32,7 +32,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "rank_professors",
     description:
-      "Rank professors at one school by weighted score (Bayesian shrinkage, prior 3.7/n=10), optionally filtered to a course code (e.g. 'CS 0445') or department. On-demand, cached, min 3 ratings by default.",
+      "Rank professors at one school by weighted score (Bayesian shrinkage, prior 3.7/n=10), optionally filtered to a course code (e.g. 'CS 0445') or department. Fetches every professor at the school via cursor pagination (not just the first 100), so department rankings are complete. On-demand, cached, min 3 ratings by default.",
     inputSchema: {
       type: "object",
       properties: {
@@ -41,6 +41,7 @@ export const TOOL_DEFINITIONS = [
         department: { type: "string" },
         limit: { type: "integer", default: 25 },
         minRatings: { type: "integer", default: 3 },
+        maxPool: { type: "integer", description: "Safety cap on professors fetched (default 20000, above any real school)" },
       },
       required: ["schoolLegacyId"],
     },

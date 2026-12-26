@@ -99,45 +99,82 @@ export async function searchSchools(text, { limit = 10 } = {}, deps = {}) {
   };
 }
 
+// RMP's connection accepts large pages (verified 2026-12-26: first=1000
+// returns 1000 edges) and standard Relay cursor pagination via
+// pageInfo { hasNextPage endCursor } + after. Page at 1000 so even a
+// 5,000-professor school is ~5 polite, cached requests — not 50.
+export const PAGE_SIZE = 1000;
+// Safety cap so a pathological school can't loop forever; far above any
+// real school's professor count. Callers can lower it via maxPool.
+export const MAX_POOL = 20000;
+
 export async function searchProfessors(text, { schoolLegacyId, limit = 20 } = {}, deps = {}) {
   const query = { text };
   if (schoolLegacyId) query.schoolID = schoolNodeId(schoolLegacyId);
-  const data = await graphql(
-    `query($q: TeacherSearchQuery!, $n: Int!) { newSearch { teachers(query: $q, first: $n) { resultCount edges { node { ${TEACHER_FIELDS} } } } } }`,
-    { q: query, n: Math.min(limit, 100) },
-    deps
-  );
-  const conn = data.newSearch.teachers;
+  const wanted = limit === Infinity ? MAX_POOL : Math.max(0, limit);
+  const professors = [];
+  const seen = new Set();
+  let after = null;
+  let total = null;
+  let pages = 0;
+  while (professors.length < wanted) {
+    const n = Math.min(PAGE_SIZE, wanted - professors.length);
+    const data = await graphql(
+      `query($q: TeacherSearchQuery!, $n: Int!, $after: String) { newSearch { teachers(query: $q, first: $n, after: $after) { resultCount pageInfo { hasNextPage endCursor } edges { cursor node { ${TEACHER_FIELDS} } } } } }`,
+      { q: query, n, after },
+      deps
+    );
+    const conn = data.newSearch.teachers;
+    pages += 1;
+    total = conn.resultCount ?? total;
+    for (const { node } of conn.edges) {
+      if (seen.has(node.legacyId)) continue; // guard against overlapping pages
+      seen.add(node.legacyId);
+      professors.push(normalizeProfessor(node));
+    }
+    const next = conn.pageInfo?.endCursor;
+    if (!conn.pageInfo?.hasNextPage || !next || next === after || conn.edges.length === 0) break;
+    after = next;
+    if (total != null && professors.length >= total) break;
+  }
   return {
-    total: conn.resultCount ?? conn.edges.length,
-    professors: conn.edges.map(({ node }) => normalizeProfessor(node)),
+    total: total ?? professors.length,
+    fetched: professors.length,
+    pages,
+    truncated: total != null && professors.length < total && professors.length >= wanted,
+    professors,
     attribution: ATTRIBUTION,
   };
 }
 
 /**
  * Rank professors at one school, optionally for one course.
+ * Fetches EVERY professor at the school via cursor pagination
+ * (1000/page, cached, rate-limited; safety cap MAX_POOL) so department
+ * rankings are complete, not limited to the first 100 search results.
  * Course filtering uses each professor's rating class tags via a
- * per-professor ratings lookup capped at `maxProfessors` (on-demand,
- * cached) — never a whole-school scrape beyond the search page.
+ * per-professor lookup capped at 30 checks (on-demand, cached).
  */
 export async function rankProfessors(
-  { schoolLegacyId, course, department, limit = 25, minRatings = 3 } = {},
+  { schoolLegacyId, course, department, limit = 25, minRatings = 3, maxPool = MAX_POOL } = {},
   deps = {}
 ) {
   if (!schoolLegacyId) throw new Error("schoolLegacyId required (use search_schools first)");
-  const { professors } = await searchProfessors("", {
+  const { professors, total, fetched, pages, truncated } = await searchProfessors("", {
     schoolLegacyId,
-    limit: 100,
+    limit: maxPool,
   }, deps);
   let pool = professors.filter((p) => p.numRatings >= minRatings && p.weightedScore != null);
   if (department) {
     const d = department.toLowerCase();
     pool = pool.filter((p) => (p.department || "").toLowerCase().includes(d));
   }
+  pool.sort((a, b) => b.weightedScore - a.weightedScore);
   if (course) {
     const wanted = course.replace(/\s+/g, "").toUpperCase();
     const checked = [];
+    // Highest-weighted first, so the 30 per-professor course checks
+    // cover the professors most likely to top the ranking.
     for (const p of pool.slice(0, 30)) {
       const courses = await professorCourses(p.legacyId, deps).catch(() => []);
       if (courses.some((c) => c.replace(/\s+/g, "").toUpperCase() === wanted)) {
@@ -146,17 +183,25 @@ export async function rankProfessors(
     }
     pool = checked;
   }
-  pool.sort((a, b) => b.weightedScore - a.weightedScore);
   return {
     schoolLegacyId,
     course: course || null,
     department: department || null,
     formula: `weighted = (avgRating*n + ${PRIOR_MEAN}*${PRIOR_N}) / (n + ${PRIOR_N})`,
+    pool: {
+      totalProfessors: total,
+      fetched,
+      pages,
+      eligible: pool.length,
+      complete: !truncated,
+    },
     ranked: pool.slice(0, limit).map((p, i) => ({ rank: i + 1, ...p })),
     attribution: ATTRIBUTION,
     note: course
-      ? "Course match from rating class tags among top search results; small samples excluded by minRatings."
-      : "Ranked within one search page (100) at this school; refine by department for completeness.",
+      ? "Ranked over every professor at this school (cursor-paginated); course match from rating class tags checked for the 30 highest-weighted eligible professors; small samples excluded by minRatings."
+      : truncated
+        ? `Ranked over ${fetched} of ${total} professors at this school (safety cap reached).`
+        : `Ranked over all ${fetched} professors at this school (cursor-paginated, ${pages} page${pages === 1 ? "" : "s"}).`,
   };
 }
 

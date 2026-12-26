@@ -13,12 +13,12 @@
     "url": "https://github.com/hunnerchristian4-rgb/profrank"
   },
   "title": "ProfRank MCP",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "profrank-mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       }

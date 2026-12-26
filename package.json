@@ -1,6 +1,6 @@
 {
   "name": "profrank-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "MCP server + Chrome extension + Claude skill: RateMyProfessors rankings for every college on Earth, PittRank weighted scoring. Zero dependencies.",
   "type": "module",
   "bin": {
